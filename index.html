@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time &amp; Age Calculator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    /* Smooth subtle scrollbars for tab row on small screens */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel { animation: fadeSlide 0.18s ease-out; }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.7;
+    }
+    .dark input[type="date"]::-webkit-calendar-picker-indicator,
+    .dark input[type="time"]::-webkit-calendar-picker-indicator,
+    .dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="clock" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight truncate">Time &amp; Age Calculator</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">Exact age, durations, time math &amp; unit conversions</p>
+        </div>
+      </div>
+      <button id="themeToggle" type="button" aria-label="Toggle dark mode"
+        class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0">
+        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+      </button>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav aria-label="Calculator modes" class="flex gap-1 p-1 mb-5 bg-slate-200/70 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-x-auto no-scrollbar">
+      <button type="button" data-tab="age"
+        class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all flex-1 justify-center">
+        <i data-lucide="cake" class="w-4 h-4 shrink-0"></i>
+        <span>Age</span>
+      </button>
+      <button type="button" data-tab="math"
+        class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all flex-1 justify-center">
+        <i data-lucide="calculator" class="w-4 h-4 shrink-0"></i>
+        <span>Time Math</span>
+      </button>
+      <button type="button" data-tab="between"
+        class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all flex-1 justify-center">
+        <i data-lucide="calendar-range" class="w-4 h-4 shrink-0"></i>
+        <span>Between</span>
+      </button>
+      <button type="button" data-tab="convert"
+        class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all flex-1 justify-center">
+        <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
+        <span>Convert</span>
+      </button>
+    </nav>
+
+    <!-- ======================== TAB 1: AGE CALCULATOR ======================== -->
+    <section id="panel-age" class="tab-panel space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ageDob" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1.5">Date of Birth</label>
+            <input id="ageDob" type="date" value="1995-05-15"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="mt-2 flex items-center gap-2">
+              <label for="ageBirthTime" class="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">Birth time (optional):</label>
+              <input id="ageBirthTime" type="time" value="00:00"
+                class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="ageAsOf" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Age at Date</label>
+              <button id="ageTodayBtn" type="button"
+                class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Use Today</button>
+            </div>
+            <input id="ageAsOf" type="date"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <label class="mt-2.5 inline-flex items-center gap-2 cursor-pointer select-none text-xs text-slate-600 dark:text-slate-400">
+              <input id="ageLiveToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-indigo-600" />
+              <span>Live ticking seconds (when set to today)</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="ageError" class="hidden mt-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-sm flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span>Date of birth must be earlier than or equal to the target date.</span>
+        </div>
+      </div>
+
+      <!-- Primary Age Result -->
+      <div id="ageResults" class="space-y-4">
+        <div class="bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-indigo-100 font-medium mb-1">Exact Age</p>
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 tabular-nums">
+                <div><span id="resYears" class="text-4xl sm:text-5xl font-bold">0</span> <span class="text-indigo-100 text-sm sm:text-base font-medium">years</span></div>
+                <div><span id="resMonths" class="text-2xl sm:text-3xl font-bold">0</span> <span class="text-indigo-100 text-sm font-medium">months</span></div>
+                <div><span id="resDays" class="text-2xl sm:text-3xl font-bold">0</span> <span class="text-indigo-100 text-sm font-medium">days</span></div>
+              </div>
+              <p id="resSubTime" class="mt-2 text-xs sm:text-sm text-indigo-100/90 tabular-nums font-mono"></p>
+            </div>
+            <button id="copyAgeBtn" type="button" title="Copy age summary"
+              class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition-colors shrink-0">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Totals Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total Months</p>
+            <p id="totMonths" class="text-lg sm:text-xl font-bold tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total Weeks</p>
+            <p id="totWeeks" class="text-lg sm:text-xl font-bold tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total Days</p>
+            <p id="totDays" class="text-lg sm:text-xl font-bold tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total Hours</p>
+            <p id="totHours" class="text-lg sm:text-xl font-bold tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total Minutes</p>
+            <p id="totMinutes" class="text-lg sm:text-xl font-bold tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Total Seconds</p>
+            <p id="totSeconds" class="text-lg sm:text-xl font-bold tabular-nums mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- Next Birthday & Birth Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="party-popper" class="w-4 h-4 text-amber-500"></i>
+                <h2 class="text-sm font-semibold">Next Birthday</h2>
+              </div>
+              <span id="nextBdayTurning" class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Turning --</span>
+            </div>
+            <p id="nextBdayCountdown" class="text-xl font-bold tabular-nums">--</p>
+            <p id="nextBdayDate" class="text-xs text-slate-500 dark:text-slate-400 mt-1">--</p>
+            <div class="mt-3">
+              <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                <span>Year progress</span>
+                <span id="yearProgressPct" class="tabular-nums">0%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="yearProgressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-amber-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center gap-2 mb-1">
+              <i data-lucide="sparkles" class="w-4 h-4 text-indigo-500"></i>
+              <h2 class="text-sm font-semibold">Birth Details &amp; Milestones</h2>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-500 dark:text-slate-400">Born on</span>
+              <span id="bornWeekday" class="font-medium">--</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-500 dark:text-slate-400">Western Zodiac</span>
+              <span id="westernZodiac" class="font-medium">--</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-500 dark:text-slate-400">Next 10,000-day mark</span>
+              <span id="milestoneDay" class="font-medium text-right">--</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-500 dark:text-slate-400">Leap year birth</span>
+              <span id="leapYearInfo" class="font-medium">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== TAB 2: TIME MATH ======================== -->
+    <section id="panel-math" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-semibold">Add &amp; Subtract Durations</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Stack as many time intervals as you need</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="mathClearBtn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              Reset
+            </button>
+            <button id="mathAddRowBtn" type="button"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Row
+            </button>
+          </div>
+        </div>
+
+        <div id="mathRows" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Time Math Output -->
+      <div class="bg-gradient-to-br from-slate-900 to-indigo-950 dark:from-indigo-950 dark:to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-indigo-200 font-medium mb-1">Total Duration</p>
+            <p id="mathResultMain" class="text-3xl sm:text-4xl font-bold font-mono tabular-nums">00:00:00</p>
+            <p id="mathResultExpanded" class="text-sm text-indigo-200 mt-1">--</p>
+          </div>
+          <button id="copyMathBtn" type="button" title="Copy total duration"
+            class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition-colors shrink-0">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-white/15 text-xs sm:text-sm">
+          <div>
+            <p class="text-indigo-200/80 text-xs">Decimal Hours</p>
+            <p id="mathDecHours" class="font-semibold tabular-nums mt-0.5">0</p>
+          </div>
+          <div>
+            <p class="text-indigo-200/80 text-xs">Total Minutes</p>
+            <p id="mathDecMins" class="font-semibold tabular-nums mt-0.5">0</p>
+          </div>
+          <div>
+            <p class="text-indigo-200/80 text-xs">Total Seconds</p>
+            <p id="mathDecSecs" class="font-semibold tabular-nums mt-0.5">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Add/Subtract from Start Time -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-semibold">Apply Total to a Start Date &amp; Time</h3>
+          <button id="mathAnchorNowBtn" type="button" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Set to Now</button>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <input id="mathAnchorInput" type="datetime-local"
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex items-center gap-2 text-slate-400 self-center">
+            <i data-lucide="arrow-right" class="w-4 h-4 hidden sm:block"></i>
+            <i data-lucide="arrow-down" class="w-4 h-4 sm:hidden"></i>
+          </div>
+          <div class="flex-1 px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900">
+            <p class="text-[11px] uppercase tracking-wide text-indigo-600 dark:text-indigo-400 font-semibold">Resulting Date &amp; Time</p>
+            <p id="mathAnchorResult" class="text-sm font-semibold tabular-nums mt-0.5">--</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== TAB 3: DURATION BETWEEN ======================== -->
+    <section id="panel-between" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="betStart" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Start Date &amp; Time</label>
+              <button id="betStartNowBtn" type="button" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Now</button>
+            </div>
+            <input id="betStart" type="datetime-local"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="betEnd" class="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">End Date &amp; Time</label>
+              <button id="betEndNowBtn" type="button" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Now</button>
+            </div>
+            <input id="betEnd" type="datetime-local"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="mt-3 flex flex-wrap gap-2">
+          <button id="betSwapBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Swap
+          </button>
+          <button id="betYearStartBtn" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Start of Year → Now
+          </button>
+          <button id="betNextMonthBtn" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            Now → +30 Days
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p id="betDirection" class="text-xs uppercase tracking-wider text-emerald-100 font-medium mb-1">Elapsed Time</p>
+            <p id="betMain" class="text-2xl sm:text-3xl font-bold tabular-nums">--</p>
+            <p id="betSub" class="text-xs sm:text-sm text-emerald-100/90 mt-1 font-mono tabular-nums">--</p>
+          </div>
+          <button id="copyBetBtn" type="button" title="Copy duration"
+            class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition-colors shrink-0">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Total Days</p>
+          <p id="betTotDays" class="text-lg font-bold tabular-nums mt-0.5">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Business Days</p>
+          <p id="betBizDays" class="text-lg font-bold tabular-nums mt-0.5">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Total Hours</p>
+          <p id="betTotHours" class="text-lg font-bold tabular-nums mt-0.5">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Total Minutes</p>
+          <p id="betTotMins" class="text-lg font-bold tabular-nums mt-0.5">0</p>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 px-1">Business days count Monday–Friday between the start and end dates, excluding public holidays.</p>
+    </section>
+
+    <!-- ======================== TAB 4: UNIT CONVERTER ======================== -->
+    <section id="panel-convert" class="tab-panel hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-semibold">Time Unit Converter</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Edit any unit to update all others instantly</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" data-preset-sec="3600" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">1 hr</button>
+            <button type="button" data-preset-sec="86400" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">1 day</button>
+            <button type="button" data-preset-sec="604800" class="preset-btn px-2.5 py-1 rounded-lg text-xs border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">1 wk</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="converterGrid">
+          <!-- Generated cleanly by JS -->
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-4">Uses average Gregorian calendar lengths: 1 year = 365.2425 days, 1 month = 30.4369 days.</p>
+      </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" role="status" aria-live="polite"
+      class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+      Copied to clipboard
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Safe storage & theme ----------
+      function safeGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function safeSet(key, val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      const root = document.documentElement;
+      const savedTheme = safeGet('time_age_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        root.classList.add('dark');
+      }
+
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        root.classList.toggle('dark');
+        safeSet('time_age_theme', root.classList.contains('dark') ? 'dark' : 'light');
+      });
+
+      // ---------- Toast & Clipboard ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'pointer-events-none');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'pointer-events-none');
+        }, 1800);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Copied to clipboard'); } catch (e) { showToast('Copy unavailable'); }
+        document.body.removeChild(ta);
+      }
+
+      // ---------- Formatting helpers ----------
+      const fmtInt = (n) => Math.floor(n).toLocaleString();
+      const fmtDec = (n, d = 2) => {
+        if (!Number.isFinite(n)) return '0';
+        return Number(n.toFixed(d)).toLocaleString(undefined, { maximumFractionDigits: d });
+      };
+      const pad2 = (n) => String(Math.floor(Math.abs(n))).padStart(2, '0');
+      const toLocalDateStr = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      const toLocalDateTimeStr = (d) => `${toLocalDateStr(d)}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+      }
+
+      function getZodiac(month, day) {
+        // month 1-12
+        const signs = [
+          [1, 19, 'Capricorn ♑'], [2, 18, 'Aquarius ♒'], [3, 20, 'Pisces ♓'],
+          [4, 19, 'Aries ♈'], [5, 20, 'Taurus ♉'], [6, 20, 'Gemini ♊'],
+          [7, 22, 'Cancer ♋'], [8, 22, 'Leo ♌'], [9, 22, 'Virgo ♍'],
+          [10, 22, 'Libra ♎'], [11, 21, 'Scorpio ♏'], [12, 21, 'Sagittarius ♐'],
+          [12, 31, 'Capricorn ♑']
+        ];
+        for (const [m, d, label] of signs) {
+          if (month < m || (month === m && day <= d)) return label;
+        }
+        return 'Capricorn ♑';
+      }
+
+      function calendarDiff(start, end) {
+        let years = end.getFullYear() - start.getFullYear();
+        let months = end.getMonth() - start.getMonth();
+        let days = end.getDate() - start.getDate();
+
+        if (days < 0) {
+          months -= 1;
+          const prevMonthLastDay = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+          days += prevMonthLastDay;
+        }
+        if (months < 0) {
+          years -= 1;
+          months += 12;
+        }
+        return { years, months, days };
+      }
+
+      function dateTimeDiff(start, end) {
+        let y = end.getFullYear() - start.getFullYear();
+        let m = end.getMonth() - start.getMonth();
+        let d = end.getDate() - start.getDate();
+        let hr = end.getHours() - start.getHours();
+        let min = end.getMinutes() - start.getMinutes();
+        let sec = end.getSeconds() - start.getSeconds();
+
+        if (sec < 0) { sec += 60; min -= 1; }
+        if (min < 0) { min += 60; hr -= 1; }
+        if (hr < 0) { hr += 24; d -= 1; }
+        if (d < 0) {
+          m -= 1;
+          const prevMonthLastDay = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+          d += prevMonthLastDay;
+        }
+        if (m < 0) { m += 12; y -= 1; }
+        return { years: y, months: m, days: d, hours: hr, minutes: min, seconds: sec };
+      }
+
+      // ---------- Tabs ----------
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      let activeTab = 'age';
+
+      function setActiveTab(name) {
+        activeTab = name;
+        tabButtons.forEach((btn) => {
+          const isActive = btn.dataset.tab === name;
+          btn.classList.toggle('bg-white', isActive);
+          btn.classList.toggle('dark:bg-slate-800', isActive);
+          btn.classList.toggle('text-indigo-600', isActive);
+          btn.classList.toggle('dark:text-indigo-400', isActive);
+          btn.classList.toggle('shadow-sm', isActive);
+          btn.classList.toggle('text-slate-600', !isActive);
+          btn.classList.toggle('dark:text-slate-400', !isActive);
+        });
+        tabPanels.forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `panel-${name}`);
+        });
+      }
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+      setActiveTab('age');
+
+      // ---------- TAB 1: AGE CALCULATOR ----------
+      const ageDobEl = document.getElementById('ageDob');
+      const ageBirthTimeEl = document.getElementById('ageBirthTime');
+      const ageAsOfEl = document.getElementById('ageAsOf');
+      const ageLiveToggle = document.getElementById('ageLiveToggle');
+      const ageErrorEl = document.getElementById('ageError');
+      const ageResultsEl = document.getElementById('ageResults');
+
+      ageAsOfEl.value = toLocalDateStr(new Date());
+
+      let ageLiveTimer = null;
+      let lastAgeSummary = '';
+
+      function parseDob() {
+        const dateVal = ageDobEl.value;
+        if (!dateVal) return null;
+        const [y, m, d] = dateVal.split('-').map(Number);
+        const timeVal = ageBirthTimeEl.value || '00:00';
+        const [hh, mm] = timeVal.split(':').map(Number);
+        return new Date(y, m - 1, d, hh || 0, mm || 0, 0, 0);
+      }
+
+      function computeAge() {
+        const dob = parseDob();
+        const asOfStr = ageAsOfEl.value;
+        if (!dob || !asOfStr) return;
+
+        const now = new Date();
+        const isToday = asOfStr === toLocalDateStr(now);
+        const [ty, tm, td] = asOfStr.split('-').map(Number);
+        const target = (isToday && ageLiveToggle.checked)
+          ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds())
+          : new Date(ty, tm - 1, td, dob.getHours(), dob.getMinutes(), 0);
+
+        if (target < dob) {
+          ageErrorEl.classList.remove('hidden');
+          ageResultsEl.classList.add('hidden');
+          return;
+        }
+        ageErrorEl.classList.add('hidden');
+        ageResultsEl.classList.remove('hidden');
+
+        const diff = dateTimeDiff(dob, target);
+        document.getElementById('resYears').textContent = diff.years;
+        document.getElementById('resMonths').textContent = diff.months;
+        document.getElementById('resDays').textContent = diff.days;
+
+        const subTimeEl = document.getElementById('resSubTime');
+        if (isToday && ageLiveToggle.checked) {
+          subTimeEl.textContent = `+ ${pad2(diff.hours)}h ${pad2(diff.minutes)}m ${pad2(diff.seconds)}s live`;
+        } else {
+          subTimeEl.textContent = `As of ${target.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}`;
+        }
+
+        const totalMs = target - dob;
+        const totalSeconds = Math.floor(totalMs / 1000);
+        const totalMinutes = Math.floor(totalSeconds / 60);
+        const totalHours = Math.floor(totalMinutes / 60);
+        const totalDays = Math.floor(totalHours / 24);
+        const totalWeeks = Math.floor(totalDays / 7);
+        const remDays = totalDays % 7;
+        const totalMonths = diff.years * 12 + diff.months;
+
+        document.getElementById('totMonths').textContent = fmtInt(totalMonths);
+        document.getElementById('totWeeks').textContent = `${fmtInt(totalWeeks)}w ${remDays}d`;
+        document.getElementById('totDays').textContent = fmtInt(totalDays);
+        document.getElementById('totHours').textContent = fmtInt(totalHours);
+        document.getElementById('totMinutes').textContent = fmtInt(totalMinutes);
+        document.getElementById('totSeconds').textContent = fmtInt(totalSeconds);
+
+        // Next birthday
+        const targetDayOnly = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+        const bMonth = dob.getMonth();
+        const bDay = dob.getDate();
+
+        function bdayInYear(year) {
+          if (bMonth === 1 && bDay === 29 && !isLeapYear(year)) {
+            return new Date(year, 1, 28);
+          }
+          return new Date(year, bMonth, bDay);
+        }
+
+        let nextBday = bdayInYear(targetDayOnly.getFullYear());
+        let prevBday = bdayInYear(targetDayOnly.getFullYear() - 1);
+        if (nextBday <= targetDayOnly) {
+          prevBday = nextBday;
+          nextBday = bdayInYear(targetDayOnly.getFullYear() + 1);
+        }
+
+        const daysToNext = Math.round((nextBday - targetDayOnly) / 86400000);
+        const isBirthdayToday = targetDayOnly.getMonth() === bMonth && targetDayOnly.getDate() === bDay;
+        const turningAge = isBirthdayToday ? diff.years : diff.years + 1;
+
+        document.getElementById('nextBdayTurning').textContent = isBirthdayToday ? `Turned ${turningAge} today!` : `Turning ${turningAge}`;
+        document.getElementById('nextBdayCountdown').textContent = isBirthdayToday
+          ? 'Happy Birthday! 🎉'
+          : `${daysToNext} ${daysToNext === 1 ? 'day' : 'days'} away`;
+        const bdayStr = nextBday.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        const leapNote = (bMonth === 1 && bDay === 29 && !isLeapYear(nextBday.getFullYear())) ? ' (observed Feb 28)' : '';
+        document.getElementById('nextBdayDate').textContent = bdayStr + leapNote;
+
+        const yearSpan = nextBday - prevBday;
+        const yearElapsed = targetDayOnly - prevBday;
+        const pct = yearSpan > 0 ? Math.min(100, Math.max(0, (yearElapsed / yearSpan) * 100)) : 0;
+        document.getElementById('yearProgressPct').textContent = `${pct.toFixed(1)}%`;
+        document.getElementById('yearProgressBar').style.width = `${pct}%`;
+
+        // Birth details
+        document.getElementById('bornWeekday').textContent = dob.toLocaleDateString(undefined, { weekday: 'long' });
+        document.getElementById('westernZodiac').textContent = getZodiac(bMonth + 1, bDay);
+        document.getElementById('leapYearInfo').textContent = isLeapYear(dob.getFullYear()) ? `Yes (${dob.getFullYear()})` : 'No';
+
+        const nextMilestoneDays = Math.ceil((totalDays + 1) / 10000) * 10000;
+        const milestoneDate = new Date(dob.getFullYear(), dob.getMonth(), dob.getDate() + nextMilestoneDays);
+        document.getElementById('milestoneDay').textContent =
+          `${fmtInt(nextMilestoneDays)}d (${milestoneDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })})`;
+
+        lastAgeSummary = `${diff.years} years, ${diff.months} months, ${diff.days} days (${fmtInt(totalDays)} total days). Next birthday in ${daysToNext} days.`;
+      }
+
+      function syncAgeTimer() {
+        if (ageLiveTimer) { clearInterval(ageLiveTimer); ageLiveTimer = null; }
+        if (ageLiveToggle.checked) {
+          ageLiveTimer = setInterval(() => {
+            if (activeTab === 'age') computeAge();
+          }, 1000);
+        }
+      }
+
+      [ageDobEl, ageBirthTimeEl, ageAsOfEl].forEach((el) => el.addEventListener('input', computeAge));
+      ageLiveToggle.addEventListener('change', () => { computeAge(); syncAgeTimer(); });
+      document.getElementById('ageTodayBtn').addEventListener('click', () => {
+        ageAsOfEl.value = toLocalDateStr(new Date());
+        computeAge();
+      });
+      document.getElementById('copyAgeBtn').addEventListener('click', () => {
+        if (lastAgeSummary) copyText(lastAgeSummary);
+      });
+
+      computeAge();
+      syncAgeTimer();
+
+      // ---------- TAB 2: TIME MATH ----------
+      let mathRowSeq = 1;
+      let mathRowsData = [
+        { id: mathRowSeq++, op: '+', d: 0, h: 2, m: 45, s: 0 },
+        { id: mathRowSeq++, op: '+', d: 0, h: 1, m: 30, s: 45 }
+      ];
+
+      const mathRowsContainer = document.getElementById('mathRows');
+      const mathAnchorInput = document.getElementById('mathAnchorInput');
+      mathAnchorInput.value = toLocalDateTimeStr(new Date());
+      let lastMathSummary = '';
+
+      function renderMathRows() {
+        mathRowsContainer.innerHTML = mathRowsData.map((row, idx) => `
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800" data-row-id="${row.id}">
+            <button type="button" data-action="toggle-op"
+              class="w-10 h-9 rounded-lg font-bold text-sm shrink-0 transition-colors ${row.op === '+'
+                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'}"
+              title="Toggle add/subtract">${row.op}</button>
+            <div class="grid grid-cols-4 gap-1.5 flex-1 min-w-[200px]">
+              <label class="flex flex-col text-[10px] text-slate-500 dark:text-slate-400">
+                <span>Days</span>
+                <input type="number" min="0" data-field="d" value="${row.d}"
+                  class="mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </label>
+              <label class="flex flex-col text-[10px] text-slate-500 dark:text-slate-400">
+                <span>Hours</span>
+                <input type="number" min="0" data-field="h" value="${row.h}"
+                  class="mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </label>
+              <label class="flex flex-col text-[10px] text-slate-500 dark:text-slate-400">
+                <span>Mins</span>
+                <input type="number" min="0" data-field="m" value="${row.m}"
+                  class="mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </label>
+              <label class="flex flex-col text-[10px] text-slate-500 dark:text-slate-400">
+                <span>Secs</span>
+                <input type="number" min="0" data-field="s" value="${row.s}"
+                  class="mt-0.5 px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </label>
+            </div>
+            <button type="button" data-action="remove" ${mathRowsData.length === 1 ? 'disabled' : ''}
+              class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-30 disabled:pointer-events-none shrink-0"
+              aria-label="Remove row ${idx + 1}">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        `).join('');
+        computeMath();
+      }
+
+      function computeMath() {
+        let totalSecs = 0;
+        for (const r of mathRowsData) {
+          const sign = r.op === '-' ? -1 : 1;
+          const rowSecs = (Number(r.d) || 0) * 86400 + (Number(r.h) || 0) * 3600 + (Number(r.m) || 0) * 60 + (Number(r.s) || 0);
+          totalSecs += sign * rowSecs;
+        }
+        const neg = totalSecs < 0;
+        const abs = Math.abs(Math.round(totalSecs));
+        const totalHrsOnly = Math.floor(abs / 3600);
+        const remMin = Math.floor((abs % 3600) / 60);
+        const remSec = abs % 60;
+
+        const days = Math.floor(abs / 86400);
+        const hrs = Math.floor((abs % 86400) / 3600);
+        const signStr = neg ? '-' : '';
+
+        const mainStr = `${signStr}${pad2(totalHrsOnly)}:${pad2(remMin)}:${pad2(remSec)}`;
+        const parts = [];
+        if (days > 0) parts.push(`${days}d`);
+        if (hrs > 0 || days > 0) parts.push(`${hrs}h`);
+        parts.push(`${remMin}m`, `${remSec}s`);
+        const expandedStr = `${signStr}${parts.join(' ')}`;
+
+        document.getElementById('mathResultMain').textContent = mainStr;
+        document.getElementById('mathResultExpanded').textContent = expandedStr;
+        document.getElementById('mathDecHours').textContent = fmtDec(totalSecs / 3600, 3);
+        document.getElementById('mathDecMins').textContent = fmtDec(totalSecs / 60, 2);
+        document.getElementById('mathDecSecs').textContent = (neg ? '-' : '') + fmtInt(abs);
+
+        lastMathSummary = `${mainStr} (${expandedStr})`;
+
+        // Anchor calculation
+        const anchorVal = mathAnchorInput.value;
+        if (anchorVal) {
+          const baseDate = new Date(anchorVal);
+          if (!isNaN(baseDate.getTime())) {
+            const shifted = new Date(baseDate.getTime() + totalSecs * 1000);
+            document.getElementById('mathAnchorResult').textContent = shifted.toLocaleString(undefined, {
+              weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit'
+            });
+          }
+        }
+      }
+
+      mathRowsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const rowEl = btn.closest('[data-row-id]');
+        if (!rowEl) return;
+        const id = Number(rowEl.dataset.rowId);
+        const row = mathRowsData.find((r) => r.id === id);
+        if (!row) return;
+
+        if (btn.dataset.action === 'toggle-op') {
+          row.op = row.op === '+' ? '-' : '+';
+          renderMathRows();
+        } else if (btn.dataset.action === 'remove' && mathRowsData.length > 1) {
+          mathRowsData = mathRowsData.filter((r) => r.id !== id);
+          renderMathRows();
+        }
+      });
+
+      mathRowsContainer.addEventListener('input', (e) => {
+        const input = e.target.closest('input[data-field]');
+        if (!input) return;
+        const rowEl = input.closest('[data-row-id]');
+        if (!rowEl) return;
+        const id = Number(rowEl.dataset.rowId);
+        const row = mathRowsData.find((r) => r.id === id);
+        if (!row) return;
+        row[input.dataset.field] = Math.max(0, Number(input.value) || 0);
+        computeMath();
+      });
+
+      document.getElementById('mathAddRowBtn').addEventListener('click', () => {
+        mathRowsData.push({ id: mathRowSeq++, op: '+', d: 0, h: 0, m: 30, s: 0 });
+        renderMathRows();
+      });
+      document.getElementById('mathClearBtn').addEventListener('click', () => {
+        mathRowsData = [{ id: mathRowSeq++, op: '+', d: 0, h: 0, m: 0, s: 0 }];
+        renderMathRows();
+      });
+      mathAnchorInput.addEventListener('input', computeMath);
+      document.getElementById('mathAnchorNowBtn').addEventListener('click', () => {
+        mathAnchorInput.value = toLocalDateTimeStr(new Date());
+        computeMath();
+      });
+      document.getElementById('copyMathBtn').addEventListener('click', () => {
+        if (lastMathSummary) copyText(lastMathSummary);
+      });
+
+      renderMathRows();
+
+      // ---------- TAB 3: DURATION BETWEEN ----------
+      const betStartEl = document.getElementById('betStart');
+      const betEndEl = document.getElementById('betEnd');
+      let lastBetSummary = '';
+
+      const initNow = new Date();
+      const initLater = new Date(initNow.getTime() + 8 * 3600000);
+      betStartEl.value = toLocalDateTimeStr(initNow);
+      betEndEl.value = toLocalDateTimeStr(initLater);
+
+      function countBusinessDays(a, b) {
+        const d1 = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+        const d2 = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+        if (d1.getTime() === d2.getTime()) return (d1.getDay() !== 0 && d1.getDay() !== 6) ? 1 : 0;
+        let count = 0;
+        const cur = new Date(d1);
+        while (cur <= d2) {
+          const day = cur.getDay();
+          if (day !== 0 && day !== 6) count++;
+          cur.setDate(cur.getDate() + 1);
+        }
+        return count;
+      }
+
+      function computeBetween() {
+        if (!betStartEl.value || !betEndEl.value) return;
+        const d1 = new Date(betStartEl.value);
+        const d2 = new Date(betEndEl.value);
+        if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return;
+
+        const isReverse = d2 < d1;
+        const start = isReverse ? d2 : d1;
+        const end = isReverse ? d1 : d2;
+
+        const diff = dateTimeDiff(start, end);
+        const totalMs = end - start;
+        const totalMins = totalMs / 60000;
+        const totalHours = totalMs / 3600000;
+        const totalDays = totalMs / 86400000;
+
+        document.getElementById('betDirection').textContent = isReverse ? 'Reverse Duration (End is before Start)' : 'Elapsed Time';
+
+        const parts = [];
+        if (diff.years) parts.push(`${diff.years}y`);
+        if (diff.months) parts.push(`${diff.months}mo`);
+        if (diff.days) parts.push(`${diff.days}d`);
+        parts.push(`${diff.hours}h`, `${diff.minutes}m`);
+        document.getElementById('betMain').textContent = parts.join(' ');
+        document.getElementById('betSub').textContent = `${fmtInt(Math.floor(totalMs / 1000))} total seconds`;
+
+        document.getElementById('betTotDays').textContent = fmtDec(totalDays, 2);
+        document.getElementById('betBizDays').textContent = fmtInt(countBusinessDays(start, end));
+        document.getElementById('betTotHours').textContent = fmtDec(totalHours, 2);
+        document.getElementById('betTotMins').textContent = fmtInt(Math.round(totalMins));
+
+        lastBetSummary = `${parts.join(' ')} (${fmtDec(totalDays, 2)} days, ${fmtInt(countBusinessDays(start, end))} business days)`;
+      }
+
+      [betStartEl, betEndEl].forEach((el) => el.addEventListener('input', computeBetween));
+      document.getElementById('betStartNowBtn').addEventListener('click', () => {
+        betStartEl.value = toLocalDateTimeStr(new Date());
+        computeBetween();
+      });
+      document.getElementById('betEndNowBtn').addEventListener('click', () => {
+        betEndEl.value = toLocalDateTimeStr(new Date());
+        computeBetween();
+      });
+      document.getElementById('betSwapBtn').addEventListener('click', () => {
+        const tmp = betStartEl.value;
+        betStartEl.value = betEndEl.value;
+        betEndEl.value = tmp;
+        computeBetween();
+      });
+      document.getElementById('betYearStartBtn').addEventListener('click', () => {
+        const now = new Date();
+        betStartEl.value = toLocalDateTimeStr(new Date(now.getFullYear(), 0, 1, 0, 0));
+        betEndEl.value = toLocalDateTimeStr(now);
+        computeBetween();
+      });
+      document.getElementById('betNextMonthBtn').addEventListener('click', () => {
+        const now = new Date();
+        betStartEl.value = toLocalDateTimeStr(now);
+        betEndEl.value = toLocalDateTimeStr(new Date(now.getTime() + 30 * 86400000));
+        computeBetween();
+      });
+      document.getElementById('copyBetBtn').addEventListener('click', () => {
+        if (lastBetSummary) copyText(lastBetSummary);
+      });
+
+      computeBetween();
+
+      // ---------- TAB 4: UNIT CONVERTER ----------
+      const units = [
+        { key: 'seconds', label: 'Seconds', factor: 1 },
+        { key: 'minutes', label: 'Minutes', factor: 60 },
+        { key: 'hours', label: 'Hours', factor: 3600 },
+        { key: 'days', label: 'Days', factor: 86400 },
+        { key: 'weeks', label: 'Weeks', factor: 604800 },
+        { key: 'months', label: 'Months (avg)', factor: 30.436875 * 86400 },
+        { key: 'years', label: 'Years (avg)', factor: 365.2425 * 86400 }
+      ];
+
+      const converterGrid = document.getElementById('converterGrid');
+      converterGrid.innerHTML = units.map((u) => `
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+          <label for="conv-${u.key}" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">${u.label}</label>
+          <input id="conv-${u.key}" data-unit="${u.key}" type="number" step="any"
+            class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      `).join('');
+
+      function formatConvVal(num) {
+        if (!Number.isFinite(num)) return '';
+        if (num === 0) return '0';
+        if (Math.abs(num) >= 1e9 || (Math.abs(num) < 1e-4 && Math.abs(num) > 0)) {
+          return num.toPrecision(6);
+        }
+        return parseFloat(num.toFixed(6)).toString();
+      }
+
+      function updateFromSeconds(seconds, skipKey = null) {
+        for (const u of units) {
+          if (u.key === skipKey) continue;
+          const el = document.getElementById(`conv-${u.key}`);
+          el.value = seconds === '' ? '' : formatConvVal(seconds / u.factor);
+        }
+      }
+
+      converterGrid.addEventListener('input', (e) => {
+        const input = e.target.closest('input[data-unit]');
+        if (!input) return;
+        const unit = units.find((u) => u.key === input.dataset.unit);
+        if (!unit) return;
+        if (input.value === '') {
+          updateFromSeconds('', input.dataset.unit);
+          return;
+        }
+        const val = parseFloat(input.value);
+        if (!Number.isFinite(val)) return;
+        updateFromSeconds(val * unit.factor, input.dataset.unit);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          updateFromSeconds(Number(btn.dataset.presetSec));
+        });
+      });
+
+      // Default converter value: 1 day
+      updateFromSeconds(86400);
+
+      // Initialize Lucide icons safely
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>
